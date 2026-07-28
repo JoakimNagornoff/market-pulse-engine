@@ -49,21 +49,29 @@ def filter_news(
     return filtered_articles
 
 
+def paginate_news(
+    articles,
+    limit=50,
+    offset=0,
+):
+
+    limit = max(1, min(limit, 100))
+    offset = max(0, offset)
+
+    paginated_articles = articles[
+        offset:offset + limit
+    ]
+
+    return paginated_articles, limit, offset
+
+
 def get_all_news(
     category=None,
     source=None,
     source_type=None,
+    limit=50,
+    offset=0,
 ):
-    """
-    Hämtar nyheter från cache eller externa sources.
-
-    Om cachen är tom:
-    1. Hämta artiklar från alla registrerade sources.
-    2. Skapa ett ProcessingContext.
-    3. Kör artiklarna genom processor-pipelinen.
-    4. Spara de färdigbearbetade artiklarna i cache.
-    5. Filtrera och serialisera artiklarna.
-    """
 
     cached_news = news_cache.get()
 
@@ -105,10 +113,26 @@ def get_all_news(
         source_type=source_type,
     )
 
-    return [
-        article.to_dict()
-        for article in filtered_articles
-    ]
+    total_articles = len(filtered_articles)
+
+    paginated_articles, limit, offset = paginate_news(
+        articles=filtered_articles,
+        limit=limit,
+        offset=offset,
+    )
+
+    return {
+        "data": [
+            article.to_dict()
+            for article in paginated_articles
+        ],
+        "pagination": {
+            "total": total_articles,
+            "limit": limit,
+            "offset": offset,
+            "returned": len(paginated_articles),
+        },
+    }
 
 
 def refresh_news():
