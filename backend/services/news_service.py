@@ -2,6 +2,7 @@ from managers.source_manager import SourceManager
 from models.processing_context import ProcessingContext
 from processors.pipeline import ProcessorPipeline
 from services.cache_service import NewsCache
+from services.statistics_service import build_statistics
 
 
 news_cache = NewsCache(
@@ -19,9 +20,6 @@ def filter_news(
     source=None,
     source_type=None,
 ):
-    """
-    Filtrerar redan hämtade och bearbetade NewsArticle-objekt.
-    """
 
     filtered_articles = articles
 
@@ -115,11 +113,14 @@ def get_all_news(
 
     total_articles = len(filtered_articles)
 
+    statistics = build_statistics(filtered_articles)
+
     paginated_articles, limit, offset = paginate_news(
         articles=filtered_articles,
         limit=limit,
         offset=offset,
     )
+
 
     return {
         "data": [
@@ -132,8 +133,17 @@ def get_all_news(
             "offset": offset,
             "returned": len(paginated_articles),
         },
-    }
+        "statistics": statistics,
+        }
 
+def get_news_statistics_data():
+    cached_news = news_cache.get()
+
+    if cached_news is None:
+        get_all_news()
+        cached_news = news_cache.get()
+
+    return build_statistics(cached_news)
 
 def refresh_news():
     """
@@ -143,3 +153,4 @@ def refresh_news():
     news_cache.clear()
 
     return get_all_news()
+

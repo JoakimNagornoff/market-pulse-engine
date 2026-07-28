@@ -3,6 +3,7 @@ from flask import Blueprint, jsonify, request
 from services.news_service import (
     get_all_news,
     refresh_news,
+    get_news_statistics_data,
 )
 
 
@@ -46,3 +47,9 @@ def refresh():
     result = refresh_news()
 
     return jsonify(result)
+
+@news_routes.route("/api/news/statistics", methods=["GET"])
+def get_news_statistics():
+    statistics = get_news_statistics_data()
+
+    return jsonify(statistics)
