@@ -1,43 +1,21 @@
+from typing import Any
+
 import feedparser
 
-from sources.base_source import NewsSource
+from sources.rss.base_rss_source import BaseRSSSource
 
 
-class CoinDeskRSS(NewsSource):
+class CoinDeskRSS(BaseRSSSource):
     source_name = "CoinDesk"
     source_type = "rss"
     category = "Crypto"
 
-    FEED_URL = "https://www.coindesk.com/arc/outboundfeeds/rss/"
+    feed_url = "https://www.coindesk.com/arc/outboundfeeds/rss/"
 
-    def fetch(self):
-        feed = feedparser.parse(self.FEED_URL)
-        articles = []
+    def extract_image(self, entry: Any) -> str:
+        image = super().extract_image(entry)
 
-        for entry in feed.entries[:10]:
-            articles.append({
-                "title": entry.get("title"),
-                "link": entry.get("link"),
-                "source": self.source_name,
-                "source_type": self.source_type,
-                "category": self.category,
-                "published": entry.get("published"),
-                "description": entry.get("summary"),
-                "image": self._get_image(entry),
-            })
+        if image:
+            return image
 
-        return articles
-
-    @staticmethod
-    def _get_image(entry):
-        media_content = entry.get("media_content")
-
-        if media_content:
-            return media_content[0].get("url")
-
-        media_thumbnail = entry.get("media_thumbnail")
-
-        if media_thumbnail:
-            return media_thumbnail[0].get("url")
-
-        return None
+        return entry.get("image", {}).get("href", "")
