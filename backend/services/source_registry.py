@@ -3,6 +3,7 @@ from sources.rss.reuters_rss import ReutersRSS
 from sources.scrappers.coindesk_scraper import CoinDeskScraper
 from sources.rss.cointelegraph_rss import CoinTelegraphRSS
 from sources.rss.decrypt_rss import DecryptRSS
+from sources.rss.sec_rss import SECRSS
 
 
 class SourceRegistry:
@@ -15,6 +16,7 @@ class SourceRegistry:
             ReutersRSS(),
             CoinTelegraphRSS(),
             DecryptRSS(),
+            SECRSS(),
         ]
 
     def get_sources(self):
